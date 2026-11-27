@@ -1,0 +1,26 @@
+[project]
+name = "silentpiano-2-audio"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "zimtuijd", email = "zimtuijderduijn@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=3.1.1",
+    "pretty-midi>=0.2.11.post0",
+    "pyfluidsynth>=1.4.0",
+    "pyhocon>=0.3.63",
+    "scipy>=1.18.1",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "tqdm>=4.70.1",
+]
+
+[project.scripts]
+silentpiano-2-audio = "silentpiano_2_audio:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
