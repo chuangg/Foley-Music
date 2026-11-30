@@ -2,19 +2,22 @@ from core.engine import BaseEngine
 from pyhocon import ConfigTree
 from core.dataloaders import DataLoaderFactory
 from core.models import ModelFactory
-from torchpie.environment import experiment_path
 from torch.utils.tensorboard import SummaryWriter
 import torch
 from torch import nn, optim
-from torchpie.utils.checkpoint import save_checkpoint
-from torchpie.meters import AverageMeter
-from torchpie.logging import logger
 import time
 from core.dataloaders.youtube_dataset import YoutubeDataset
 from core.criterion import SmoothCrossEntropyLoss
 from core.optimizer import CustomSchedule
 from core.metrics import compute_epiano_accuracy
 from pprint import pprint
+from core.torchpie_utils import (
+    AverageMeter,
+    config as cfg,
+    experiment_path,
+    logger,
+    save_checkpoint,
+)
 
 
 class Engine(BaseEngine):
@@ -187,7 +190,6 @@ class Engine(BaseEngine):
 
 
 def main():
-    from torchpie.config import config as cfg
     print('=' * 100)
     pprint(cfg)
     print('=' * 100)
