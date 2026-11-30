@@ -13,6 +13,7 @@ dependencies = [
     "pyfluidsynth>=1.4.0",
     "pyhocon>=0.3.63",
     "scipy>=1.18.1",
+    "tensorboard>=2.21.0",
     "torch>=2.15.0",
     "torchvision>=0.29.2",
     "tqdm>=4.70.1",

@@ -1,5 +1,5 @@
 from pyhocon import ConfigTree
-from torchpie.logging import logger
+from core.torchpie_utils import logger
 
 import torch
 from torch import nn, Tensor
