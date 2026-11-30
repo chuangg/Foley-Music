@@ -27,10 +27,6 @@ def _create_logger() -> logging.Logger:
 
 logger = _create_logger()
 
-run_name = datetime.now().strftime("%Y%m%d_%H%M%S")
-experiment_path = str(Path("experiments") / run_name)
-os.makedirs(experiment_path, exist_ok=True)
-
 
 class AverageMeter:
     """Computes and stores the average and current value."""
@@ -66,7 +62,7 @@ def save_checkpoint(state: dict, is_best: bool, folder: str, filename: str = "ch
         shutil.copyfile(filepath, out_dir / "model_best.pth.tar")
 
 
-def load_config() -> ConfigTree:
+def load_args() -> ConfigTree:
     parser = argparse.ArgumentParser(description="Foley Music training")
     parser.add_argument(
         "--config",
@@ -75,8 +71,18 @@ def load_config() -> ConfigTree:
         default="config/AtinPiano.conf",
         help="Path to HOCON config file",
     )
+    parser.add_argument(
+        "--experiment",
+        "-e",
+        type=str,
+        default="default",
+        help="Experiment filepath",
+    )
     args, _ = parser.parse_known_args()
-    return ConfigFactory.parse_file(args.config)
+    return ConfigFactory.parse_file(args.config), args.experiment
 
 
-config = load_config()
+config, run_fp = load_args()
+
+experiment_path = str(Path("experiments") / run_fp)
+os.makedirs(experiment_path, exist_ok=True)
