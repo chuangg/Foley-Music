@@ -3,6 +3,8 @@ pretty_midi
 pyhocon
 scipy
 pandas
+matplotlib
 tqdm
 torch
 torchvision
+tensorboard

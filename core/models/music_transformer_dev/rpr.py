@@ -12,6 +12,8 @@ from torch.nn.init import *
 
 from torch.nn.functional import linear, softmax, dropout
 
+import warnings
+
 
 # TransformerEncoderRPR
 class TransformerEncoderRPR(Module):

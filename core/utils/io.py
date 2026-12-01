@@ -28,7 +28,7 @@ def midi_to_list(filename: str, start_time: float, duration: float) -> List[int]
     return event_seq.to_list()
 
 
-def pm_to_list(pm: PrettyMIDI, use_control=False) -> (List[int], Optional[np.ndarray]):
+def pm_to_list(pm: PrettyMIDI, use_control=False) -> tuple[List[int], Optional[np.ndarray]]:
     """
     :return:
     """
