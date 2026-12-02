@@ -33,7 +33,11 @@ class TransformerEncoderRPR(Module):
         self.num_layers = num_layers
         self.norm = norm
 
-    def forward(self, src, mask=None, src_key_padding_mask=None):
+    def forward(self, src, mask=None, src_key_padding_mask=None,
+                is_causal=False):
+        if is_causal and mask is None:
+            mask = torch.triu(torch.ones(src.size(0), src.size(0),
+                                         device=src.device, dtype=torch.bool), diagonal=1)
 
         output = src
 
@@ -94,7 +98,8 @@ class TransformerDecoderRPR(nn.Module):
 
     def forward(self, tgt, memory, tgt_mask=None,
                 memory_mask=None, tgt_key_padding_mask=None,
-                memory_key_padding_mask=None):
+                memory_key_padding_mask=None, tgt_is_causal=False,
+                memory_is_causal=False):
         r"""Pass the inputs (and mask) through the decoder layer in turn.
 
         Args:
@@ -108,6 +113,13 @@ class TransformerDecoderRPR(nn.Module):
         Shape:
             see the docs in Transformer class.
         """
+        if tgt_is_causal and tgt_mask is None:
+            tgt_mask = torch.triu(torch.ones(tgt.size(0), tgt.size(0),
+                                             device=tgt.device, dtype=torch.bool), diagonal=1)
+        if memory_is_causal and memory_mask is None:
+            memory_mask = torch.triu(torch.ones(tgt.size(0), memory.size(0),
+                                                device=tgt.device, dtype=torch.bool), diagonal=1)
+
         output = tgt
 
         for i in range(self.num_layers):
@@ -485,15 +497,20 @@ def multi_head_attention_forward_rpr(query,  # type: Tensor
         attn_output_weights += srel
 
     if attn_mask is not None:
-        attn_mask = attn_mask.unsqueeze(0)
-        attn_output_weights += attn_mask
+        attn_mask = attn_mask.unsqueeze(0) if attn_mask.dim() == 2 else attn_mask
+        if attn_mask.dtype == torch.bool:
+            attn_output_weights = attn_output_weights.masked_fill(attn_mask, float('-inf'))
+        else:
+            attn_output_weights = attn_output_weights + attn_mask
 
     if key_padding_mask is not None:
         attn_output_weights = attn_output_weights.view(bsz, num_heads, tgt_len, src_len)
-        attn_output_weights = attn_output_weights.masked_fill(
-            key_padding_mask.unsqueeze(1).unsqueeze(2),
-            float('-inf'),
-        )
+        padding_mask = key_padding_mask.unsqueeze(1).unsqueeze(2)
+        if padding_mask.dtype in (torch.bool, torch.uint8):
+            attn_output_weights = attn_output_weights.masked_fill(
+                padding_mask.bool(), float('-inf'))
+        else:
+            attn_output_weights = attn_output_weights + padding_mask
         attn_output_weights = attn_output_weights.view(bsz * num_heads, tgt_len, src_len)
 
     attn_output_weights = softmax(

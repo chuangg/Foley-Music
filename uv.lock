@@ -1772,6 +1772,7 @@ name = "silentpiano-2-audio"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "huggingface-hub" },
     { name = "matplotlib" },
     { name = "pandas" },
     { name = "pretty-midi" },
@@ -1787,6 +1788,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "huggingface-hub", specifier = ">=2.5.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "pretty-midi", specifier = ">=0.2.11.post0" },

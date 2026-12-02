@@ -193,9 +193,11 @@ def convert_pianovam(
             pose_arr = resample_frames(pose_arr, src_fps=src_fps, dst_fps=dst_fps)
             pose_arr = sanitize_pose(pose_arr, nan_fill=0.0)
 
-            T = pose_arr.shape[0]
-            pose_arr = pose_arr.reshape(T, 2, joints_per_hand, 2)
-            pose_arr = np.transpose(pose_arr, (0, 3, 2, 1)).astype(np.float32)  # [T, C=2, V=21, M=2]
+            # T = pose_arr.shape[0]
+            # pose_arr = pose_arr.reshape(T, 2, joints_per_hand, 2)
+            # pose_arr = np.transpose(pose_arr, (0, 3, 2, 1)).astype(np.float32)  # [T, C=2, V=21, M=2]
+            pose_arr = np.transpose(pose_arr, (0, 2, 1))
+            pose_arr = pose_arr[..., np.newaxis].astype(np.float32)
 
             np.save(out_npy, pose_arr)
             converted_vids.add(record_time)
