@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
@@ -22,11 +23,35 @@ SPLIT_MAP = {
 def parse_duration(raw_duration: Any) -> Optional[float]:
     if raw_duration is None or raw_duration == "":
         return None
-    try:
+    if isinstance(raw_duration, (int, float)):
         val = float(raw_duration)
         return val if val > 0 else None
-    except (ValueError, TypeError):
+
+    text = str(raw_duration).strip()
+    # Fix non-standard fractional seconds in metadata.json (e.g. "00:08:13.653.000000")
+    if "." in text:
+        head, tail = text.split(".", 1)
+        clean_tail = re.sub(r"\.+", "", tail)
+        text = f"{head}.{clean_tail}" if clean_tail else head
+
+    # Handle "... days HH:MM:SS"
+    days = 0.0
+    day_match = re.match(r"^(?:(\d+)\s+days?\s+)?(\d+):(\d+):(\d+(?:\.\d+)?)$", text)
+    if day_match:
+        if day_match.group(1):
+            days = float(day_match.group(1))
+        hours = float(day_match.group(2))
+        minutes = float(day_match.group(3))
+        seconds = float(day_match.group(4))
+        total = days * 86400.0 + hours * 3600.0 + minutes * 60.0 + seconds
+        return total if total > 0 else None
+
+    try:
+        val = float(text)
+        return val if val > 0 else None
+    except ValueError:
         return None
+
 
 def _hand_to_xy(hand_data: Any, num_joints: int = 21) -> np.ndarray:
     """Convert a 'Left' or 'Right' entry (list of 21 [x, y, z] items or None) to [21, 2]."""
@@ -156,6 +181,10 @@ def convert_pianovam(
             if not pose_json.is_file():
                 logger.warning("Missing Handskeleton JSON for %s: %s", record_time, pose_json)
                 continue
+
+            size_b = pose_json.stat().st_size
+            size_mb = size_b / (1024 * 1024)
+            logger.info("Processing %s (%.2f MB, %d bytes)", pose_json.name, size_mb, size_b)
 
             pose_arr = load_handskeleton_json(pose_json, joints_per_hand=joints_per_hand)
             if pose_arr is None:
