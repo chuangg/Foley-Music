@@ -32,6 +32,9 @@ class DataLoaderFactory:
         elif dset == 'youtube_urmp':
             from .youtube_dataset import YoutubeURMPDataset
             ds = YoutubeURMPDataset.from_cfg(self.cfg, split=split)
+        elif dset == 'dataset':
+            from .pianovam_dataset import PianoVAMDataset
+            ds = PianoVAMDataset.from_cfg(self.cfg, split=split)
         else:
             raise Exception
 
